@@ -10,28 +10,23 @@ import {
 import PatientMedicalRecordsModal from './PatientMedicalRecordsModal';
 import { 
   User, 
-  Building2, 
   Users, 
   FileText, 
   LogOut, 
-  Settings, 
   Clock, 
   ShieldCheck, 
   ShieldAlert, 
   Stethoscope,
   Search,
-  CheckCircle2,
   List
 } from 'lucide-react';
 
 export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) {
   const [activeTab, setActiveTab] = useState('approved-patients');
   const [doctorProfile, setDoctorProfile] = useState(null);
-  const [myHospitals, setMyHospitals] = useState([]);
   const [accessGrants, setAccessGrants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [showAllFallback, setShowAllFallback] = useState(false);
 
   const [selectedPatientGrant, setSelectedPatientGrant] = useState(null);
 
@@ -70,21 +65,7 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
     fetchDoctorProfile();
   }, [user]);
 
-  // 2. Real-time Subscription: My Hospitals (hospitalDoctors collection)
-  useEffect(() => {
-    if (!db) return;
-
-    const unsubscribe = onSnapshot(collection(db, 'hospitalDoctors'), (snapshot) => {
-      const hospitals = snapshot.docs.map(docSnap => docSnap.data());
-      setMyHospitals(hospitals);
-    }, (err) => {
-      console.warn("hospitalDoctors subscription warning:", err);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  // 3. Real-time Subscription: Approved Patients (accessGrants collection)
+  // 2. Real-time Subscription: Approved Patients (accessGrants collection)
   useEffect(() => {
     if (!db) return;
 
@@ -130,8 +111,6 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
 
   // Strictly filter accessGrants for this doctor's page (Doctor 1 / logged-in doctor)
   const doctorGrants = accessGrants.filter(grant => {
-    if (showAllFallback) return true;
-
     const dNorm = norm(doctorId);
     const gNorm = norm(grant.doctorId);
 
@@ -198,15 +177,6 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
         </button>
 
         <button 
-          className={`nav-tab ${activeTab === 'my-hospitals' ? 'active' : ''}`}
-          onClick={() => setActiveTab('my-hospitals')}
-        >
-          <Building2 size={18} />
-          <span>My Hospitals</span>
-          <span className="tab-counter">{myHospitals.length}</span>
-        </button>
-
-        <button 
           className={`nav-tab ${activeTab === 'doctor-profile' ? 'active' : ''}`}
           onClick={() => setActiveTab('doctor-profile')}
         >
@@ -245,16 +215,8 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
           ) : filteredGrants.length === 0 ? (
             <div className="empty-state">
               <Users size={48} className="empty-icon" />
-              <h4>No granted patients found for Doctor {doctorId}</h4>
+              <h4>No active granted patients found for Doctor {doctorId}</h4>
               <p>When a receptionist grants access for Doctor {doctorId}, it will appear here in list format.</p>
-              {!showAllFallback && accessGrants.length > 0 && (
-                <button 
-                  className="btn-secondary btn-sm mt-3"
-                  onClick={() => setShowAllFallback(true)}
-                >
-                  Show All Hospital Grants ({accessGrants.length})
-                </button>
-              )}
             </div>
           ) : (
             /* LIST MODEL TABLE */
@@ -310,48 +272,7 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
         </section>
       )}
 
-      {/* SECTION 2: MY HOSPITALS */}
-      {activeTab === 'my-hospitals' && (
-        <section className="card dashboard-section">
-          <div className="card-title-row">
-            <Building2 className="icon-teal" size={24} />
-            <div>
-              <h3>My Hospitals ({myHospitals.length})</h3>
-              <p className="subtext">
-                Multi-hospital affiliations stored in <code>hospitalDoctors/{'{relationshipId}'}</code>
-              </p>
-            </div>
-          </div>
-
-          <div className="hospitals-grid">
-            {myHospitals.length === 0 ? (
-              <div className="empty-state">
-                <Building2 size={40} className="empty-icon" />
-                <p>No hospital associations linked yet for Doctor ID: {doctorId}</p>
-              </div>
-            ) : (
-              myHospitals.map((hosp) => (
-                <div key={hosp.relationshipId || hosp.hospitalId} className="hospital-card">
-                  <div className="hosp-icon">
-                    <Building2 size={24} />
-                  </div>
-                  <div className="hosp-info">
-                    <h4>{hosp.hospitalName}</h4>
-                    <span className="dept-tag">Department: {hosp.department || 'General Practice'}</span>
-                    <span className="joined-date">Associated since: {hosp.joinedAt || '2023'}</span>
-                  </div>
-                  <div className="hosp-status">
-                    <CheckCircle2 size={18} color="#0d9488" />
-                    <span>Active Staff</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* SECTION 3: DOCTOR PROFILE */}
+      {/* SECTION 2: DOCTOR PROFILE */}
       {activeTab === 'doctor-profile' && (
         <section className="card dashboard-section">
           <div className="card-title-row">
@@ -384,7 +305,7 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
           <div className="profile-note">
             <Stethoscope size={16} />
             <span>
-              Doctor profiles do not lock to a single hospital ID; multi-hospital practicing is managed dynamically via `hospitalDoctors`.
+              Doctor profiles do not lock to a single hospital ID; multi-hospital practicing is managed dynamically.
             </span>
           </div>
         </section>
