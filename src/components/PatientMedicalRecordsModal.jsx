@@ -198,7 +198,7 @@ export default function PatientMedicalRecordsModal({ grant, doctorId, onClose })
             <footer className="doc-footer">
               <div className="signature-box">
                 <p>Electronically Verified By: <strong>{authorName}</strong></p>
-                <p className="sig-sub">MediBridge Hospital System &bull; Timestamp: {new Date().toLocaleString()}</p>
+                <p className="sig-sub">CaseBridge Hospital System &bull; Timestamp: {new Date().toLocaleString()}</p>
               </div>
             </footer>
           </div>

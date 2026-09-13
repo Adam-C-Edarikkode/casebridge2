@@ -169,7 +169,7 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
             <Stethoscope size={26} />
           </div>
           <div>
-            <h1>MediBridge Doctor Portal</h1>
+            <h1>CaseBridge Doctor Portal</h1>
             <p className="subtitle-sm">Temporary Patient Access Grant System</p>
           </div>
         </div>
@@ -179,9 +179,6 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
             <span className="doctor-badge">Logged in Doctor</span>
             <span className="user-email">{doctorProfile?.name || 'Dr. Arun Kumar'} ({doctorId})</span>
           </div>
-          <button className="btn-icon-text" onClick={onOpenConfigModal} title="Firebase Settings">
-            <Settings size={18} />
-          </button>
           <button className="btn-icon-text danger" onClick={onSignOut} title="Logout">
             <LogOut size={18} />
             <span>Logout</span>
@@ -381,11 +378,6 @@ export default function DoctorDashboard({ user, onOpenConfigModal, onSignOut }) 
             <div className="profile-field">
               <label>Authentication Email</label>
               <p className="val">{doctorProfile?.email || user?.email}</p>
-            </div>
-
-            <div className="profile-field span-2">
-              <label>Firebase Auth UID</label>
-              <code className="val-code">{user?.uid}</code>
             </div>
           </div>
 

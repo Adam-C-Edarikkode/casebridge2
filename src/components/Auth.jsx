@@ -116,7 +116,7 @@ export default function Auth({ isConfigured, onOpenConfigModal }) {
         <div className="logo-badge medical">
           <Stethoscope size={36} color="#0d9488" />
         </div>
-        <h2>Doctor Portal Authentication</h2>
+        <h2>CaseBridge Doctor Portal</h2>
         <p className="subtitle">
           {isSignUp 
             ? 'Create new Doctor Account profile in Firestore (`doctors/{doctorId}`)' 
